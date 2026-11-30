@@ -58,7 +58,7 @@ dev = [
     "pre-commit>=4.7.0",
     # Workflow security audit (CI step + pre-commit local hook). Rust binary
     # wheels from PyPI; version governed by uv.lock like ruff/mypy.
-    "zizmor>=1.32.0",
+    "zizmor>=1.33.1",
 ]
 
 [project.urls]
