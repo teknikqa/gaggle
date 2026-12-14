@@ -35,9 +35,12 @@ jobs:
     steps:
       # Schedule/dispatch runs always fuzz (that's the deep-run point of
       # them); PRs only fuzz when they touch the parser, its tests/fuzz
-      # harness, its fixtures, or the dependency lockfile.
+      # harness, its fixtures, or the dependency lockfile. The filter is
+      # PR-only: it runs before checkout, and outside a PR it needs a local
+      # git repo (it fails with "not a git repository").
       - name: Detect relevant changes
         id: filter
+        if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
