@@ -23,7 +23,7 @@ uv sync                                                   # one-time setup
 uv run pytest                                             # tests
 uv run ruff check --fix custom_components/ tests/         # lint
 uv run ruff format custom_components/ tests/              # format
-uv run mypy custom_components/gaggle                      # types (strict)
+uv run ty check                                          # types
 uv run pre-commit run --all-files                         # everything
 ```
 

@@ -9,7 +9,7 @@
       "extensions": [
         "charliermarsh.ruff",
         "ms-python.python",
-        "ms-python.mypy-type-checker",
+        "astral-sh.ty",
         "redhat.vscode-yaml",
         "tamasfe.even-better-toml",
         "anthropic.claude-code"
@@ -21,8 +21,7 @@
           "editor.formatOnSave": true,
           "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
         },
-        "ruff.lint.run": "onSave",
-        "mypy-type-checker.importStrategy": "fromEnvironment"
+        "ruff.lint.run": "onSave"
       }
     }
   },

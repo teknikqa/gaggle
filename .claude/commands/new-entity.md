@@ -21,4 +21,4 @@ Example:
 4. Add the key to the coordinator's mock return value in `tests/test_init.py` (`_COORDINATOR_DATA`).
 5. Invoke the `ha-test-writer` subagent to write a dedicated test for the new sensor.
 6. Invoke the `energy-domain-expert` subagent if the entity touches the Energy dashboard (device_class=ENERGY or MONETARY).
-7. Run `uv run ruff check --fix custom_components/ tests/ && uv run mypy custom_components/gaggle && uv run pytest` and fix any issues before reporting done.
+7. Run `uv run ruff check --fix custom_components/ tests/ && uv run ty check && uv run pytest` and fix any issues before reporting done.

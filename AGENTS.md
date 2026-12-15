@@ -35,7 +35,7 @@ uv run ruff check --fix custom_components/ tests/
 uv run ruff format custom_components/ tests/
 
 # Type-check
-uv run mypy custom_components/gaggle
+uv run ty check
 
 # Validate manifest
 uv run python scripts/validate_manifest.py custom_components/gaggle/manifest.json
@@ -121,7 +121,7 @@ scripts/
 .github/
 ├── settings/              # declared state of the GitHub control plane (rulesets, repo settings) — see settings/README.md; weekly drift check
 ├── workflows/
-│   ├── ci.yml              # ruff + mypy + pytest (Python 3.14, coverage floor 87, see the file's comment) + gitleaks full-history scan + dependency-review + shellcheck/actionlint/zizmor
+│   ├── ci.yml              # ruff + ty + pytest (Python 3.14, coverage floor 87, see the file's comment) + gitleaks full-history scan + dependency-review + shellcheck/actionlint/zizmor
 │   ├── hacs.yml             # HACS validation — skips the actual validation step (via dorny/paths-filter) when the push/PR touches neither custom_components/, hacs.json, README.md, LICENSE, nor this file
 │   ├── hassfest.yml         # Home Assistant integration manifest validation — same paths-filter skip, scoped to custom_components/ + this file
 │   ├── release.yml          # tag-triggered Release (first-party gh CLI)
@@ -486,7 +486,7 @@ Carried over from `haggle` (fuel-agnostic — still apply verbatim):
   into `AGLError`.
 - **Don't exact-pin `pytest-homeassistant-custom-component`** — keep it a
   range; `uv.lock` is the reproducibility authority.
-- **Don't re-add remote ruff/mypy pre-commit hooks** — they'd run a second
+- **Don't re-add remote ruff/ty pre-commit hooks** — they'd run a second
   toolchain copy that drifts from `uv.lock`.
 - **Don't lower `--cov-fail-under` in `ci.yml` to make a PR pass** — it's
   a ratchet gate. Raise it as coverage genuinely rises, never lower it to

@@ -57,9 +57,9 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
+    from . import GaggleConfigEntry
     from .agl.client import AglClient
     from .agl.models import GasPastPeriod
 
@@ -128,12 +128,12 @@ class GaggleData:
 class GaggleCoordinator(DataUpdateCoordinator[GaggleData]):
     """Fetches AGL gas data and drives statistics import."""
 
-    config_entry: ConfigEntry[object]
+    config_entry: GaggleConfigEntry
 
     def __init__(
         self,
         hass: HomeAssistant,
-        entry: ConfigEntry[object],
+        entry: GaggleConfigEntry,
         client: AglClient,
         contract_number: str,
     ) -> None:
