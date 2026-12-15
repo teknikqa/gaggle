@@ -138,7 +138,7 @@ summary (≤70 chars).
 
 ## Test plan
 - [ ] All existing tests pass (`uv run pytest`)
-- [ ] mypy clean (`uv run mypy custom_components/gaggle`)
+- [ ] ty clean (`uv run ty check`)
 - [ ] Pre-commit hooks pass
 - <any manual steps the reviewer should run>
 

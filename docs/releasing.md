@@ -35,7 +35,7 @@ ship until:
    maintainer's own, which the Phase 0 capture already validated)
    reconciles against the AGL app or a real gas bill to within the API's
    own rounding.
-2. CI is green: ruff, mypy, pytest, hassfest, HACS validation.
+2. CI is green: ruff, ty, pytest, hassfest, HACS validation.
 
 ## Downgrade test (once per stable line)
 

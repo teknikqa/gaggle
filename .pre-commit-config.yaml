@@ -1,7 +1,7 @@
 # Supply-chain rules for this file (2026-07 dependency review):
 # - Remote hook revs are FROZEN commit SHAs, never mutable tags. Refresh
 #   with `pre-commit autoupdate --freeze`.
-# - ruff and mypy run via `uv run` (language: system) so their versions come
+# - ruff and ty run via `uv run` (language: system) so their versions come
 #   from uv.lock — one toolchain copy, Dependabot-maintained. Never re-add
 #   the ruff-pre-commit / mirrors-mypy remote hooks: the two copies drift
 #   (they had reached ruff v0.7.4 / mypy v1.13.0 against locked 0.15.20 /
@@ -27,7 +27,7 @@ repos:
       - id: mixed-line-ending
         args: ["--fix=lf"]
 
-  # Ruff + mypy from uv.lock — same binaries CI runs, no drift.
+  # Ruff + ty from uv.lock — same binaries CI runs, no drift.
   - repo: local
     hooks:
       - id: ruff
@@ -42,10 +42,10 @@ repos:
         entry: uv run ruff format --force-exclude
         types_or: [python, pyi]
         require_serial: true
-      - id: mypy
-        name: mypy strict (uv.lock version)
+      - id: ty
+        name: ty check (uv.lock version)
         language: system
-        entry: uv run mypy custom_components/gaggle
+        entry: uv run ty check
         files: ^custom_components/gaggle/.*\.py$
         pass_filenames: false
 
@@ -71,7 +71,7 @@ repos:
       - id: actionlint
 
   # Workflow security audit — zizmor from uv.lock (same anti-drift rule as
-  # the ruff/mypy local hooks above; Dependabot maintains the version).
+  # the ruff/ty local hooks above; Dependabot maintains the version).
   # --offline: online audits need GitHub API access; offline covers all the
   # rules we gate on. Threshold mirrors the CI step exactly.
   - repo: local

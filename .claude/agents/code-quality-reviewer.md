@@ -55,7 +55,7 @@ Delegate:
 cd ~/projects/gaggle  # or the active worktree
 uv run ruff check custom_components/ tests/
 uv run ruff format --check custom_components/ tests/
-uv run mypy custom_components/gaggle
+uv run ty check
 uv run pytest --tb=short -q
 ```
 

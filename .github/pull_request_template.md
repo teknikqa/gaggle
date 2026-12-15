@@ -9,7 +9,7 @@
 
 - [ ] `uv run pytest` passes
 - [ ] `uv run ruff check . && uv run ruff format --check .` clean
-- [ ] `uv run mypy custom_components/gaggle` clean
+- [ ] `uv run ty check` clean
 - [ ] Hassfest passes locally (or CI hassfest check is green)
 - [ ] Manual test on a real HA instance (if touching config flow or sensors)
 
