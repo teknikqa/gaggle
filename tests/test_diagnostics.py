@@ -11,7 +11,7 @@ import json
 import pathlib
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -85,7 +85,7 @@ _DEFAULT_ROWS = [
 ]
 
 
-def _patched_stats(rows: list | None = None, *, fail: bool = False):
+def _patched_stats(rows: list[dict[str, Any]] | None = None, *, fail: bool = False):
     """Patch the recorder query behind _series_coverage.
 
     get_instance / statistics_during_period are imported inside the function

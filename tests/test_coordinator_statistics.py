@@ -16,7 +16,7 @@ recorder instance — so no real SQLite DB is needed.
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -105,7 +105,7 @@ _PATCH_ADD_STATS = (
 _PATCH_GET_INSTANCE = "homeassistant.helpers.recorder.get_instance"
 
 
-def _mock_get_instance(return_value: dict) -> MagicMock:
+def _mock_get_instance(return_value: dict[str, Any]) -> MagicMock:
     """Return a mock for get_instance whose executor_job returns return_value."""
     mock_instance = MagicMock()
     mock_instance.async_add_executor_job = AsyncMock(return_value=return_value)

@@ -124,7 +124,9 @@ known-first-party = ["custom_components.gaggle"]
 python-version = "3.14"
 
 [tool.ty.src]
-include = ["custom_components/gaggle"]
+include = ["custom_components/gaggle", "tests"]
+# Fuzz harness runs in its own venv (tests/fuzz/requirements.txt); atheris is not a dev dep.
+exclude = ["tests/fuzz"]
 
 # ty has no `strict` flag; these are the rules its docs list as the
 # closest match to mypy --strict (most other rules are on by default).

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import pathlib
 from datetime import date
+from typing import Any
 
 import pytest
 
@@ -23,7 +24,7 @@ from custom_components.gaggle.agl.parser import (
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 
 
-def load_fixture(name: str) -> dict:
+def load_fixture(name: str) -> dict[str, Any]:
     return json.loads((FIXTURES / name).read_text())
 
 

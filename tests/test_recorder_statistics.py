@@ -62,9 +62,9 @@ def _materialize_recorder_annotations() -> None:
     from sqlalchemy.orm.session import Session
 
     if not hasattr(migration, "Recorder"):
-        migration.Recorder = recorder.Recorder  # type: ignore[attr-defined]
+        migration.Recorder = recorder.Recorder
     if not hasattr(recorder_helper, "Session"):
-        recorder_helper.Session = Session  # type: ignore[attr-defined]
+        recorder_helper.Session = Session
 
 
 _materialize_recorder_annotations()
@@ -106,8 +106,8 @@ def _period(start: date, end: date, usage_mj: float, cost_aud: float) -> GasPast
     return GasPastPeriod(start=start, end=end, usage_mj=usage_mj, cost_aud=cost_aud)
 
 
-async def _read_series(hass: HomeAssistant, stat_id: str) -> list[dict]:
-    """Read every stored row for stat_id from the REAL recorder."""
+async def _read_sums(hass: HomeAssistant, stat_id: str) -> list[float]:
+    """Read the cumulative sum of every stored row for stat_id from the REAL recorder."""
     from homeassistant.components.recorder import get_instance
     from homeassistant.components.recorder.statistics import statistics_during_period
 
@@ -121,7 +121,9 @@ async def _read_series(hass: HomeAssistant, stat_id: str) -> list[dict]:
         None,
         {"start", "state", "sum"},
     )
-    return list(result.get(stat_id) or [])
+    sums = [row.get("sum") for row in result.get(stat_id) or []]
+    assert None not in sums
+    return [s for s in sums if s is not None]
 
 
 async def test_aged_out_period_baseline_continuity(
@@ -148,19 +150,18 @@ async def test_aged_out_period_baseline_continuity(
     await coord._import_periods([p1, p2])
     await async_wait_recording_done(hass)
 
-    rows = await _read_series(hass, stat_id)
-    assert len(rows) == 2
-    assert abs(rows[0]["sum"] - 100.0) < 1e-9
-    assert abs(rows[1]["sum"] - 250.0) < 1e-9
+    sums = await _read_sums(hass, stat_id)
+    assert len(sums) == 2
+    assert abs(sums[0] - 100.0) < 1e-9
+    assert abs(sums[1] - 250.0) < 1e-9
 
     # Later poll: P1 has aged out of AGL's returned window; only P2 + P3
     # come back now (P2 unchanged, P3 newly completed).
     await coord._import_periods([p2, p3])
     await async_wait_recording_done(hass)
 
-    rows = await _read_series(hass, stat_id)
-    assert len(rows) == 3
-    sums = [row["sum"] for row in rows]
+    sums = await _read_sums(hass, stat_id)
+    assert len(sums) == 3
     # Must stay [100, 250, 450] -- P2's sum must NOT reset to 150 (which is
     # what a baseline of 0.0 for the second import would produce).
     assert abs(sums[0] - 100.0) < 1e-9
@@ -184,9 +185,9 @@ async def test_idempotent_reimport_does_not_duplicate_rows(
     await coord._import_periods(periods)
     await async_wait_recording_done(hass)
 
-    rows = await _read_series(hass, stat_id)
-    assert len(rows) == 1
-    assert abs(rows[-1]["sum"] - 100.0) < 1e-9
+    sums = await _read_sums(hass, stat_id)
+    assert len(sums) == 1
+    assert abs(sums[-1] - 100.0) < 1e-9
 
 
 async def test_consumption_and_cost_series_both_written(
@@ -207,9 +208,9 @@ async def test_consumption_and_cost_series_both_written(
     await coord._import_periods(periods)
     await async_wait_recording_done(hass)
 
-    cons_rows = await _read_series(hass, cons_id)
-    cost_rows = await _read_series(hass, cost_id)
-    assert len(cons_rows) == 2
-    assert len(cost_rows) == 2
-    assert abs(cons_rows[-1]["sum"] - 250.0) < 1e-9
-    assert abs(cost_rows[-1]["sum"] - 25.0) < 1e-9
+    cons_sums = await _read_sums(hass, cons_id)
+    cost_sums = await _read_sums(hass, cost_id)
+    assert len(cons_sums) == 2
+    assert len(cost_sums) == 2
+    assert abs(cons_sums[-1] - 250.0) < 1e-9
+    assert abs(cost_sums[-1] - 25.0) < 1e-9

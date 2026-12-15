@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.gaggle.agl.client import AGLAuthError, AGLError
 from custom_components.gaggle.agl.models import Contract
-from custom_components.gaggle.config_flow import CALLBACK_URL_FIELD
+from custom_components.gaggle.config_flow import CALLBACK_URL_FIELD, GaggleConfigFlow
 from custom_components.gaggle.const import (
     CONF_CONTRACT_NUMBER,
     CONF_PINNED_SPKI_AUTH,
@@ -22,6 +22,9 @@ from custom_components.gaggle.const import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from homeassistant.config_entries import ConfigFlowResult
     from homeassistant.core import HomeAssistant
 
 _CONTRACT = Contract(
@@ -40,6 +43,18 @@ _ELECTRICITY_CONTRACT = Contract(
 )
 
 
+def _placeholders(result: ConfigFlowResult) -> Mapping[str, str]:
+    placeholders = result.get("description_placeholders")
+    assert placeholders is not None
+    return placeholders
+
+
+def _errors(result: ConfigFlowResult) -> dict[str, str]:
+    errors = result.get("errors")
+    assert errors is not None
+    return errors
+
+
 def _make_callback_url(authorize_url: str, code: str = "auth_code_123") -> str:
     """Build a fake callback URL with the same state as the authorize URL."""
     qs = parse_qs(urlparse(authorize_url).query)
@@ -55,7 +70,7 @@ async def test_user_step_shows_pkce_form(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
-    assert "authorize_url" in result["description_placeholders"]
+    assert "authorize_url" in _placeholders(result)
 
 
 async def test_user_flow_single_contract_creates_entry(hass: HomeAssistant) -> None:
@@ -63,7 +78,7 @@ async def test_user_flow_single_contract_creates_entry(hass: HomeAssistant) -> N
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -110,8 +125,9 @@ async def test_pkce_verifier_cleared_after_successful_exchange(
     )
     flow_id = result["flow_id"]
     flow = next(f for f in flows._progress.values() if f.flow_id == flow_id)
+    assert isinstance(flow, GaggleConfigFlow)
 
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     assert flow._pkce_verifier  # populated on entry to async_step_user
     assert flow._pkce_challenge
 
@@ -157,7 +173,7 @@ async def test_user_flow_bad_state_shows_error(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"]["base"] == "invalid_auth"
+    assert _errors(result)["base"] == "invalid_auth"
 
 
 async def test_user_flow_exchange_failure_shows_error(hass: HomeAssistant) -> None:
@@ -165,7 +181,7 @@ async def test_user_flow_exchange_failure_shows_error(hass: HomeAssistant) -> No
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with patch(
@@ -179,7 +195,7 @@ async def test_user_flow_exchange_failure_shows_error(hass: HomeAssistant) -> No
         )
 
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"]["base"] == "invalid_auth"
+    assert _errors(result)["base"] == "invalid_auth"
 
 
 async def test_fetch_contracts_failure_shows_cannot_connect(
@@ -189,7 +205,7 @@ async def test_fetch_contracts_failure_shows_cannot_connect(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -211,7 +227,7 @@ async def test_fetch_contracts_failure_shows_cannot_connect(
 
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "select_contract"
-    assert result["errors"]["base"] == "cannot_connect"
+    assert _errors(result)["base"] == "cannot_connect"
 
 
 async def test_unique_id_fallback_hashes_refresh_token(hass: HomeAssistant) -> None:
@@ -240,7 +256,7 @@ async def test_unique_id_fallback_hashes_refresh_token(hass: HomeAssistant) -> N
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -288,7 +304,7 @@ async def test_user_flow_multiple_gas_contracts_shows_selector(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -320,7 +336,7 @@ async def test_electricity_contracts_are_filtered_out(hass: HomeAssistant) -> No
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -360,7 +376,7 @@ async def test_only_electricity_contracts_aborts_the_flow(
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    authorize_url: str = result["description_placeholders"]["authorize_url"]
+    authorize_url: str = _placeholders(result)["authorize_url"]
     callback_url = _make_callback_url(authorize_url)
 
     with (
@@ -428,8 +444,8 @@ async def test_reconfigure_repins_both_hosts(hass: HomeAssistant) -> None:
         result = await entry.start_reconfigure_flow(hass)
         assert result["type"] is FlowResultType.FORM
         assert result["step_id"] == "reconfigure"
-        assert result["description_placeholders"]["auth_stored"] == "0ld0ld0l0ld0"
-        assert result["description_placeholders"]["auth_observed"] == "deadbeefdead"
+        assert _placeholders(result)["auth_stored"] == "0ld0ld0l0ld0"
+        assert _placeholders(result)["auth_observed"] == "deadbeefdead"
         # Nothing is written until the user confirms.
         assert entry.data[CONF_PINNED_SPKI_AUTH] == "0ld0ld0l" * 8
 
@@ -463,7 +479,7 @@ async def test_reconfigure_capture_failure_keeps_pins(hass: HomeAssistant) -> No
 
 async def _run_reauth(
     hass: HomeAssistant, entry: MockConfigEntry, contracts: list[Contract]
-) -> dict:
+) -> ConfigFlowResult:
     """Drive a reauth flow to completion with a fresh token and fresh pins."""
     with (
         patch(
@@ -485,9 +501,7 @@ async def _run_reauth(
         result = await entry.start_reauth_flow(hass)
         assert result["type"] is FlowResultType.FORM
         assert result["step_id"] == "user"
-        callback_url = _make_callback_url(
-            result["description_placeholders"]["authorize_url"]
-        )
+        callback_url = _make_callback_url(_placeholders(result)["authorize_url"])
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={CALLBACK_URL_FIELD: callback_url}
         )
