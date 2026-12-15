@@ -179,7 +179,9 @@ class GaggleEnergySensor(CoordinatorEntity[GaggleCoordinator], SensorEntity):
         )
 
     @property
-    def native_value(self) -> float | None:
+    # HA declares native_value as a cached_property that subclasses override
+    # with a plain property; ty reads cached_property as writable.
+    def native_value(self) -> float | None:  # ty: ignore[incompatible-property-override]
         """Return the current sensor value from coordinator data."""
         value = getattr(self.coordinator.data, self.entity_description.key)
         return float(value) if value is not None else None

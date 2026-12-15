@@ -97,9 +97,7 @@ class GagglePinningConnector(aiohttp.TCPConnector):
         self.observed: dict[str, str] = {}
         self.on_new_connection = on_new_connection
 
-    async def _wrap_create_connection(  # type: ignore[no-untyped-def]
-        self, *args, **kwargs
-    ):
+    async def _wrap_create_connection(self, *args, **kwargs):
         """Override: after a new TCP+TLS connection is established, capture the SPKI."""
         transport, protocol = await super()._wrap_create_connection(*args, **kwargs)
         try:

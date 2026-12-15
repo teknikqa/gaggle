@@ -131,7 +131,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GaggleConfigEntry) -> bo
     session = aiohttp.ClientSession(connector=connector)
     auth = AglAuth(refresh_token, _persist_refresh_token)
     client = AglClient(auth, session)
-    coordinator = GaggleCoordinator(hass, entry, client, contract_number)  # type: ignore[arg-type]
+    coordinator = GaggleCoordinator(hass, entry, client, contract_number)
 
     await coordinator.async_config_entry_first_refresh()
 
