@@ -29,6 +29,13 @@ updates:
       # #170). pytest upgrades arrive automatically when phcc bumps its
       # internal pin.
       - dependency-name: "pytest"
+      # Same story for homeassistant and pytest-asyncio: phcc exact-pins both
+      # (0.13.375: homeassistant==2026.10.4, pytest-asyncio==1.4.0, and
+      # sqlalchemy through HA), so any newer floor is unresolvable until the
+      # phcc cap moves. Every weekly uv job failed on them from 2026-12-06.
+      # Bump them by hand alongside the phcc cap.
+      - dependency-name: "homeassistant"
+      - dependency-name: "pytest-asyncio"
 
   - package-ecosystem: github-actions
     directory: /
