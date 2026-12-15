@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
@@ -104,7 +105,7 @@ _GAS_USAGE_RESPONSE = {
 # ---------------------------------------------------------------------------
 
 
-def _make_session(response_data: dict, status: int = 200) -> MagicMock:
+def _make_session(response_data: dict[str, Any], status: int = 200) -> MagicMock:
     """Return a mock aiohttp.ClientSession that returns response_data as JSON."""
     mock_resp = AsyncMock()
     mock_resp.status = status
@@ -235,7 +236,7 @@ class TestAglAuth:
 
 class TestAglClient:
     def _make_client(
-        self, response_data: dict, status: int = 200
+        self, response_data: dict[str, Any], status: int = 200
     ) -> tuple[AglClient, MagicMock]:
         session = _make_session(response_data, status)
         auth = AglAuth("v1.tok", AsyncMock())
@@ -429,7 +430,7 @@ class TestGasUsageBasic:
     """
 
     def _make_client(
-        self, response_data: dict, status: int = 200
+        self, response_data: dict[str, Any], status: int = 200
     ) -> tuple[AglClient, MagicMock]:
         session = _make_session(response_data, status)
         auth = AglAuth("v1.tok", AsyncMock())

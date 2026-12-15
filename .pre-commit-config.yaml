@@ -46,7 +46,7 @@ repos:
         name: ty check (uv.lock version)
         language: system
         entry: uv run ty check
-        files: ^custom_components/gaggle/.*\.py$
+        files: ^(custom_components/gaggle|tests)/.*\.py$
         pass_filenames: false
 
   # Secret scanning

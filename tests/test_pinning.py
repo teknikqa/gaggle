@@ -26,7 +26,7 @@ import pytest_socket
 from cryptography import x509
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -71,7 +71,9 @@ def _spki_hex(cert: x509.Certificate) -> str:
 
 
 @asynccontextmanager
-async def _tls_server(common_name: str = "localhost") -> AsyncIterator[tuple[int, str]]:
+async def _tls_server(
+    common_name: str = "localhost",
+) -> AsyncGenerator[tuple[int, str]]:
     """Spin up a one-shot localhost TLS server. Yield (port, expected_spki_hex).
 
     The server replies HTTP 200 with a tiny body to any request. The cert

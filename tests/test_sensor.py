@@ -36,7 +36,10 @@ from custom_components.gaggle.sensor import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.entity import Entity
 
 _CONTRACT = "9999999999"
 _ALL_KEYS = {
@@ -85,7 +88,7 @@ def _make_entry_with_coordinator(
     )
     entry.add_to_hass(hass)
     coordinator = GaggleCoordinator(hass, entry, AsyncMock(), _CONTRACT)
-    coordinator.data = data  # type: ignore[assignment]
+    coordinator.data = data  # ty: ignore[invalid-assignment]
     entry.runtime_data = SimpleNamespace(coordinator=coordinator)
     return entry
 
@@ -95,10 +98,15 @@ async def _setup_keys(hass: HomeAssistant, data: GaggleData | None) -> list[str]
     entry = _make_entry_with_coordinator(hass, data)
     captured: list[GaggleEnergySensor] = []
 
-    def _add(entities) -> None:
-        captured.extend(entities)
+    def _add(
+        new_entities: Iterable[Entity],
+        update_before_add: bool = False,
+        *,
+        config_subentry_id: str | None = None,
+    ) -> None:
+        captured.extend(e for e in new_entities if isinstance(e, GaggleEnergySensor))
 
-    await async_setup_entry(hass, entry, _add)  # type: ignore[arg-type]
+    await async_setup_entry(hass, entry, _add)
     return [e.entity_description.key for e in captured]
 
 
